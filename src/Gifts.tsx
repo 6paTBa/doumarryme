@@ -1,3 +1,4 @@
+import { createParticles } from "./particles";
 import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import "./gifts.css";
 
@@ -45,8 +46,12 @@ function Front({ card }: { card: Card }) {
   );
 }
 
-function Foil({ reveal }: { reveal: () => void }) {
+function Foil({ reveal, dust }: {
+  reveal: () => void;
+  dust: (x: number, y: number) => void;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const erased = useRef(0);
   const last = useRef<{ x: number; y: number } | null>(null);
   useLayoutEffect(() => {
     const ctx = ref.current!.getContext("2d", { willReadFrequently: true })!;
@@ -85,6 +90,10 @@ function Foil({ reveal }: { reveal: () => void }) {
     const pixels = ctx.getImageData(0, 0, el.width, el.height).data;
     let clear = 0;
     for (let i = 3; i < pixels.length; i += 4) if (pixels[i] < 128) clear++;
+    if (clear > erased.current && x >= 0 && x < el.width && y >= 0 && y < el.height) {
+      dust(e.clientX, e.clientY);
+    }
+    erased.current = clear;
     if (clear >= el.width * el.height * 0.6) reveal();
   }
   return (
@@ -126,6 +135,18 @@ function OpenCard({
   close: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const layer = useRef<HTMLCanvasElement>(null);
+  const rear = useRef<HTMLCanvasElement>(null);
+  const confetti = useRef<ReturnType<typeof createParticles> | null>(null);
+  const effects = useRef<ReturnType<typeof createParticles> | null>(null);
+  useLayoutEffect(() => {
+    effects.current = createParticles(layer.current!);
+    confetti.current = createParticles(rear.current!);
+    return () => {
+      effects.current?.stop();
+      confetti.current?.stop();
+    };
+  }, []);
   const [returning, setReturning] = useState(false);
   const [copy, setCopy] = useState("Скопировать код");
   useLayoutEffect(() => {
@@ -162,13 +183,27 @@ function OpenCard({
       className={returning ? "opened returning" : "opened"}
       aria-label={card.title}
     >
+      <canvas ref={rear} className="particles behind" aria-hidden="true" />
+      <canvas ref={layer} className="particles" aria-hidden="true" />
       <div ref={ref} className={"plastic " + card.color}>
         <div className="flip">
           <Front card={card} />
           <div className="face reverse">
             <div className="strip" aria-live="polite">
               <code aria-hidden={!opened}>{card.code}</code>
-              {!opened && <Foil reveal={reveal} />}
+              {!opened && <Foil
+                dust={(x, y) => effects.current?.emit(x, y)}
+                reveal={() => {
+                  const box = ref.current!.getBoundingClientRect();
+                  for (const side of [-1, 1]) {
+                    confetti.current?.emit(
+                      box.left + box.width * (.5 + side * .38),
+                      box.top + box.height * .25, card.color, side,
+                    );
+                  }
+                  reveal();
+                }}
+              />}
             </div>
           </div>
         </div>
