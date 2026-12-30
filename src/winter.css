@@ -1,0 +1,76 @@
+body {
+  color: #242347;
+  font-family: system-ui, sans-serif;
+  background: #e5e3fc;
+}
+
+main {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 3rem 1rem;
+  background:
+    radial-gradient(ellipse at 50% 45%, #ffffffa6, transparent 62%),
+    linear-gradient(105deg, #90c6fc, #e1dcff 50%, #ffb6d2);
+}
+
+.snow { position: absolute; inset: 0; overflow: hidden; z-index: -1; pointer-events: none }
+.snow i {
+  position: absolute;
+  top: -10px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 8px white;
+  animation: fall linear infinite;
+}
+.snow i:nth-child(3n) { filter: blur(1.5px) }
+@keyframes fall {
+  0% { opacity: 0 }
+  12%, 85% { opacity: .9 }
+  50% { transform: translate(-32px, 51vh) }
+  100% { transform: translate(16px, 104vh); opacity: 0 }
+}
+
+section { text-align: center }
+.ornament { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 20px }
+.ornament::before, .ornament::after {
+  content: '';
+  width: 70px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #7876a6);
+}
+.ornament::after { transform: rotate(180deg) }
+svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round }
+.crystal { width: clamp(54px, 8vw, 82px); color: #646197; stroke-width: 2 }
+h1 { font: 400 clamp(2rem, 10vw, 6.7rem)/1.12 Georgia, serif; letter-spacing: -.045em }
+p { max-width: 26em; margin: 1.5rem auto 0; font-size: clamp(1rem, 2vw, 1.26rem); line-height: 1.65; text-wrap: balance }
+.signature { font: italic 1.65rem Georgia, serif; margin-top: 1rem }
+button {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 2.5rem;
+  padding: 17px 38px;
+  border: none;
+  border-radius: 50px;
+  background: #262546;
+  color: white;
+  font: 600 17px system-ui, sans-serif;
+  box-shadow: 0 10px 24px #38305e33;
+  cursor: pointer;
+  transition: transform .2s, background .2s;
+}
+button:hover { background: #403969; transform: translateY(-2px) }
+button:focus-visible { outline: 3px solid #554aa5; outline-offset: 5px }
+.welcome, .gifts { animation: enter .65s ease-out both }
+.leaving { animation: leave .45s ease-in both }
+@keyframes enter { from { opacity: 0; transform: translateY(14px) } }
+@keyframes leave { to { opacity: 0; transform: translateY(-14px) } }
+@media (prefers-reduced-motion: reduce) {
+  .snow i { animation-play-state: paused }
+  .welcome, .leaving, .gifts { animation-duration: 1ms }
+  button { transition: none }
+}
