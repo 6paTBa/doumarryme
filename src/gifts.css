@@ -27,14 +27,13 @@
 .front { display:flex; flex-direction:column; justify-content:space-between; padding:6cqw 7cqw }
 .front strong { font: 7.5cqw Georgia,serif }
 .front svg { width:21cqw }
-.front span { font: 5.2cqw monospace; letter-spacing:.25cqw; text-shadow:0 1px 2px #0005 }
+.front > span { font: 5.2cqw monospace; letter-spacing:.25cqw; text-shadow:0 1px 2px #0005 }
 .front .star { position:absolute; width:52cqw; right:-6cqw; top:-5cqw; opacity:.72; stroke-width:.6 }
 .opened .plastic { width:min(88vw,520px) }
 .flip { position:absolute; inset:0; transform-style:preserve-3d; animation:turn .72s .48s both }
 .flip .front { transform:rotateY(180deg) }
 @keyframes turn { from { transform:rotateY(-180deg) } to { transform:rotateY(0deg) } }
 .reverse::before { content:''; position:absolute; inset:12% 0 auto; height:19%; background:#171829 }
-.reverse small { position:absolute; bottom:7%; left:9%; font:4cqw Georgia,serif }
 .strip {
   position:absolute;
   width:82%;
@@ -57,9 +56,59 @@
   .gifts { margin-block:-24px }
   .pair { flex-direction:column; gap:24px; margin-top:20px }
   .pair .plastic { width:min(82vw,41svh,360px) }
-  .pair button { margin-top:14px; padding:12px 32px }
+
   .choice .back { margin-top:12px }
 }
 @media (prefers-reduced-motion:reduce) {
   .flip,.actions { animation:none }
 }
+
+.pair .pick {
+  display:block;
+  padding:0;
+  margin:0;
+  border-radius:5%;
+  background:transparent;
+  box-shadow:none;
+  transform:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.pick .front { pointer-events:none; transition:transform .32s ease-out }
+.claimed {
+  position:absolute;
+  right:-6px;
+  top:-6px;
+  background:white;
+  color:var(--dark);
+  border-radius:50%;
+  width:32px;
+  line-height:32px;
+  pointer-events:none;
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .pick:hover .front {
+    transform:rotateX(var(--pitch,0deg)) rotateY(var(--yaw,0deg)) scale(1.075);
+    transition-duration:.14s;
+  }
+  .pick:hover .front::after {
+    content:'';
+    position:absolute;
+    inset:0;
+    background:radial-gradient(ellipse at var(--x,50%) var(--y,50%), #18102a42, transparent 44%),
+      linear-gradient(115deg, transparent 25%, #ffffff26, transparent 72%);
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .pick:active .front { transform:scale(.97); transition-duration:.08s }
+}
+
+.returning { pointer-events:none }
+@media (prefers-reduced-motion:no-preference) {
+  .returning .flip { animation:turnBack .58s ease-in-out both }
+  .returning .actions { animation:fadeOut .2s both }
+  .returned h1, .returned .pick:not(.landed), .returned .back, .landed .claimed {
+    animation:fadeOut .32s ease-in reverse both;
+  }
+}
+@keyframes turnBack { from { transform:rotateY(0deg) } to { transform:rotateY(-180deg) } }
+@keyframes fadeOut { from { opacity:1 } to { opacity:0 } }

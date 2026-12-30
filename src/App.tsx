@@ -32,8 +32,8 @@ export default function App() {
       {gifts ? <Gifts back={() => setScreen("welcome")} /> : <section>
         <div className="ornament"><Snowflake /></div>
         <h1>С Новым Годом!</h1>
-        <p>Пусть у нас будет больше вечеров вдвоём, спонтанных поездок и поводов смеяться.</p>
-        <p className="signature">Люблю тебя!</p>
+        <p>Друзья, пусть в новом году будет больше хороших новостей, спонтанных поездок и вечеров, когда мы собираемся все вместе!</p>
+        <p className="signature">Рад, что вы рядом!</p>
         <button disabled={screen === 'leaving'} onClick={() => setScreen('leaving')}>
           <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M2 9H22V13H2Z M4 13V21H20V13 M12 9V21 M12 9C2 9 5 0 9 4Q11 5 12 9C22 9 19 0 15 4Q13 5 12 9"/>
